@@ -1,0 +1,50 @@
+receivers:
+  otlp:
+    protocols:
+      grpc:
+        endpoint: 0.0.0.0:4317
+      http:
+        endpoint: 0.0.0.0:4318
+
+processors:
+  batch:
+    timeout: 5s
+  # Data sources: traces, metrics, logs
+  memory_limiter:
+    check_interval: 5s
+    # 512 MiB
+    limit_mib: 512
+    spike_limit_mib: 128
+
+exporters:
+  # Data sources: traces，适合调试，不适合大规模长期数据，生产部署
+#  jaeger:
+#    endpoint: jaeger-server:4317
+#    tls:
+#      insecure: true
+  # Tempo - traces 高吞吐，低成本、对象存储友好
+  otlp/tempo:
+    endpoint: tempo:4317
+    tls:
+      insecure: true
+  # Loki - logs 与 Grafana 深度集成
+  loki:
+    endpoint: http://loki:3100/loki/api/v1/push
+  # Metrics - Prometheus 行业标准，Grafana 可视化
+  prometheus:
+    endpoint: "0.0.0.0:8889"
+
+service:
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [memory_limiter, batch]
+      exporters: [otlp/tempo]
+    metrics:
+      receivers: [otlp]
+      processors: [batch]
+      exporters: [prometheus]
+    logs:
+      receivers: [otlp]
+      processors: [batch]
+      exporters: [loki]

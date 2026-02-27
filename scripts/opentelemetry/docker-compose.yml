@@ -1,0 +1,83 @@
+networks:
+  otel-network:
+    driver: bridge
+
+volumes:
+  tempo-data:
+  prom-data:
+  loki-data:
+  grafana-data:
+
+# Prometheus : Metrics / Grafana : 可视化 / Jaeger : TraceUI / Tempo : 高性能Trace / Loki : 日志
+services:
+  # ===== Agent（可选：单机可省略，直连 gateway）=====
+  otel-agent:
+    image: otel/opentelemetry-collector:latest
+    command: ["--config=/etc/otel/config.yaml"]
+    volumes:
+      - ./otel-agent.yaml:/etc/otel/config.yaml
+    depends_on:
+      - otel-gateway
+    networks:
+      - otel-network
+
+  # ===== Gateway（建议可横向扩展）=====
+  otel-gateway:
+    image: otel/opentelemetry-collector:latest
+    command: ["--config=/etc/otel/config.yaml"]
+    volumes:
+      - ./otel-gateway.yaml:/etc/otel/config.yaml
+    ports:
+      - "4317:4317"   # OTLP gRPC
+      - "4318:4318"   # OTLP HTTP
+      - "8889:8889"   # Prometheus exporter
+    networks:
+      - otel-network
+  # Trace
+  tempo:
+    image: grafana/tempo:latest
+    command: ["-config.file=/etc/tempo.yaml"]
+    volumes:
+      - ./tempo.yaml:/etc/tempo.yaml
+      - tempo-data:/var/tempo
+    ports:
+      - "3200:3200"
+    networks:
+      - otel-network
+  # Metrics
+  prometheus:
+    image: prom/prometheus:latest
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml
+      - prom-data:/prometheus
+    ports:
+      - "9090:9090"
+    networks:
+      - otel-network
+  # Logs
+  loki:
+    image: grafana/loki:latest
+    command: -config.file=/etc/loki/local-config.yaml
+    volumes:
+      - loki-data:/loki
+    ports:
+      - "3100:3100"
+    networks:
+      - otel-network
+  # UI
+  grafana:
+    image: grafana/grafana:latest
+    environment:
+      - GF_SECURITY_ADMIN_PASSWORD=123456
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./grafana:/etc/grafana/provisioning
+      - ./grafana/dashboards:/var/lib/grafana/dashboards
+    ports:
+      - "3000:3000"
+    networks:
+      - otel-network
+    depends_on:
+      - tempo
+      - loki
+      - prometheus
