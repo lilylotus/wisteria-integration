@@ -1,0 +1,57 @@
+receivers:
+  # Data sources: traces, metrics, logs
+  otlp:
+    protocols:
+      grpc:
+        endpoint: 0.0.0.0:4317
+      http:
+        endpoint: 0.0.0.0:4318
+
+processors:
+  batch:
+  batch/2:
+    send_batch_size: 10000
+    timeout: 10s
+
+exporters:
+  # Data sources: traces
+  otlp/jaeger:
+    endpoint: "http://jaeger:4317"
+    tls:
+      insecure: true
+
+  # Data sources: metrics
+  prometheus:
+    endpoint: 0.0.0.0:8889
+    namespace: default
+
+  # Data sources: metrics
+  prometheusremotewrite:
+    endpoint: http://prometheus:9411/api/prom/push
+
+  # Data sources: logs
+  loki:
+    endpoint: "http://loki:3100/loki/api/v1/push"
+    tls:
+      insecure: true
+
+extensions:
+  health_check:
+  pprof:
+  zpages:
+
+service:
+  extensions: [health_check, pprof, zpages]
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [batch]
+      exporters: [otlp/jaeger]
+    logs:
+      receivers: [otlp]
+      processors: [batch]
+      exporters: [loki]
+    metrics:
+      receivers: [otlp]
+      processors: [batch]
+      exporters: [prometheus, prometheusremotewrite]

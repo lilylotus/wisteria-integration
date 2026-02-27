@@ -1,0 +1,62 @@
+networks:
+  opentelemetry:
+
+services:
+  otel:
+    container_name: otel
+    image: otel/opentelemetry-collector-contrib:0.126.0
+    command: [ "--config", "/etc/otelcol-contrib/config.yaml" ]
+    restart: always
+    ports:
+      - 4317:4317 # OTLP gRPC receiver
+      - 4318:4318 # OTLP http receiver
+    volumes:
+      - ./collector.yaml:/etc/otelcol-contrib/config.yaml
+    networks:
+      - opentelemetry
+
+  jaeger:
+    container_name: jaeger
+    #image: jaegertracing/all-in-one:1.69.0
+    image: jaegertracing/jaeger:2.6.0
+    restart: always
+    ports:
+      - "16686:16686"
+    environment:
+      - COLLECTOR_ZIPKIN_HTTP_PORT=9411
+    networks:
+      - opentelemetry
+
+  loki:
+    container_name: loki
+    image: grafana/loki:latest
+    command: "-config.file=/etc/loki/local-config.yaml"
+    restart: always
+    ports:
+      - "3100:3100"
+    networks:
+      - opentelemetry
+
+  prometheus:
+    container_name: prometheus
+    image: prom/prometheus:latest
+    restart: always
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml
+    command:
+      - "--config.file=/etc/prometheus/prometheus.yml"
+      - "--enable-feature=exemplar-storage"
+      - "--web.enable-remote-write-receiver"
+    ports:
+      - "9090:9090"
+    networks:
+      - opentelemetry
+
+  grafana:
+    container_name: grafana
+    image: grafana/grafana:latest
+    restart: always
+    ports:
+      - "3000:3000"
+    networks:
+      - opentelemetry

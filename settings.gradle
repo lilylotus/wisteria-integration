@@ -1,0 +1,11 @@
+rootProject.name = 'wisteria-practice'
+
+[file(rootDir.getAbsolutePath() + File.separator + "boot"),
+ file(rootDir.getAbsolutePath() + File.separator + "cloud")].forEach {
+    it.eachDir {
+        String dirName = it.name
+        // println("include project [" + dirName + "]")
+        include dirName
+        project(":${dirName}").projectDir = it
+    }
+}

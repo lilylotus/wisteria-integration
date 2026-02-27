@@ -1,0 +1,149 @@
+server:
+  port: 51000
+  undertow:
+    threads:
+      # 创建工作线程的的主线程，默认是可用处理器数量
+      io: 4
+      # 工作线程数，默认是 I/O 线程的 8 倍，I/O 线程默认是可用处理器数量
+      worker: 8
+
+spring:
+  application:
+    name: BootStarter
+  cloud:
+    inetutils:
+      preferredNetworks:
+        - 10.4
+    nacos:
+      server-addr: 127.0.0.1:8848
+      config:
+        enabled: true
+        file-extension: yml
+      discovery:
+        enabled: true
+
+  datasource:
+    # https://blog.hanqunfeng.com/2025/09/01/springboot3-shardingsphere/
+#    driver-class-name: org.apache.shardingsphere.driver.ShardingSphereDriver
+#    url: jdbc:shardingsphere:classpath:sharding.yaml
+    type: com.zaxxer.hikari.HikariDataSource
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://127.0.0.1:3306/test?useSSL=false&defaultCharacter=UTF-8&useUnicode=true&serverTimeZone=Asia/Shanghai
+    username: root
+    password: mysql
+    hikari:
+      pool-name: HikariPool
+      # connections = (core_count * 2) + effective_spindle_count
+      maximum-pool-size: 10
+      minimum-idle: 4
+      # 连接在池中闲置的最大时间 (毫秒)。只有在 minimum-idle 配置生效时才有意义。
+      # 建议设置：600000 (10分钟) 或根据业务空闲期调整。
+      idle-timeout: 600000
+      # 连接超时时间 (毫秒)。等待连接池分配连接的最大时长，超过此时间还未获得连接则抛出SQLException。
+      # 默认值：30000 (30秒)，建议设置：2000-5000 ms
+      connection-timeout: 3000
+      # 连接最大存活时间 (毫秒)。此设置有助于缓解数据库端因不活跃连接而引发的超时问题。
+      # 绝对不应等于或大于数据库的 wait_timeout/interactive_timeout。
+      # MySQL 默认 wait_timeout 为 8小时 (28800000ms)，建议设置为比其小 1-2 分钟。
+      max-lifetime: 28700000 # 约 7小时 58分钟
+      # 验证连接有效性的超时时间
+      validation-timeout: 1000
+
+  redis:
+    database: 8
+    host: 127.0.0.1
+    port: 6379
+    password: redis
+    # username:
+    # 连接超时时间 2 秒，避免线程长时间阻塞
+    timeout: 2000ms
+    # Lettuce 连接池配置 【核心优化部分】
+    lettuce:
+      pool:
+        enabled: true     # 启用连接池
+        # max-active = (应用实例数 * 最大并发线程数) * 1.2
+        # 例如：2个实例，每个实例最大线程数（如 tomcat.threads.max）为 50
+        # 则可设置为 (2 * 50) * 1.2 ≈ 120
+        # 但最终值绝不能超过 Redis 服务器端的 maxclients 配置，并要为其预留一部分。
+        max-active: 64    # 最大连接数，根据并发和业务调整，推荐 (max_connections - 10) / instance_count
+        max-idle: 32       # 最大空闲连接数，建议是 max-active 的 1/2 到 2/3
+        min-idle: 8       # 最小空闲连接数，用于维持 warm-up，避免突发流量
+        max-wait: 2s  # 获取连接的最大等待时间，超时则抛异常。建议设置，避免无限等待拖垮服务
+        time-between-eviction-runs: 30s # 空闲连接检查的周期，默认即可
+      # 关闭超时时间，影响shutdown行为，生产环境建议设置
+      shutdown-timeout: 100ms
+    # 集群、哨兵模式配置（如果使用）
+    # cluster:
+    #   nodes: host1:port1,host2:port2
+    #   max-redirects: 3 # 最大重定向次数
+    # sentinel:
+    #   master: my-master
+    #   nodes: host1:port1,host2:port2
+
+# org.mybatis.spring.boot.autoconfigure.MybatisProperties
+mybatis:
+  # Location of MyBatis xml config file.
+  configLocation: classpath:mybatis/mybatis-config.xml
+  # Packages to search type aliases. (Package delimiters are ",; \t\n")
+  typeAliasesPackage: cn.wisteria.boot.mybatis.entity
+  # Locations of MyBatis mapper files.
+  mapperLocations: classpath*:mybatis/mapper/*.xml
+# com.baomidou.mybatisplus.autoconfigure.MybatisPlusProperties
+mybatis-plus:
+  configLocation: classpath:mybatis/mybatis-config.xml
+  mapperLocations: classpath*:mybatis/mapper/*.xml
+  typeAliasesPackage: cn.wisteria.boot.mybatis.entity
+
+feign:
+  client:
+    config:
+      default:
+        connect-timeout: 3000
+        read-timeout: 3000
+
+#logging:
+#  level:
+#    com.alibaba.cloud.nacos.discovery.NacosWatch: OFF
+#    org.springframework.beans.factory.support.DisposableBeanAdapter: ERROR
+
+# Spring Boot monitor
+# http://127.0.0.1:51000/actuator/metrics, http://127.0.0.1:51000/actuator/health
+# http://127.0.0.1:51000/actuator/metrics/jvm.memory.max
+# http://127.0.0.1:51000/actuator/prometheus
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: always
+  metrics:
+    tags:
+      # 全局标签
+      application: ${spring.application.name}
+
+# http://127.0.0.1:51000/swagger-ui/index.html
+springdoc:
+  # SpringDoc 的 API 包扫描路径
+  # 如果不配置，自动扫描整个项目类路径，识别所有 @RestController、@RequestMapping 等注解，生成 API 文档
+#  packages-to-scan: cn.wisteria.boot.controller
+  group-configs:
+    - group: "默认分组"
+      packages-to-scan: ["cn.wisteria.boot.controller"]
+    - group: "SpringDoc示例"
+      paths-to-match: ["/springdoc/**"]
+#  swagger-ui:
+#    # 是否开启swagger界面，依赖OpenApi，默认为true，如果要开启需要OpenApi同时开启
+#    enabled: true
+#    # 内置 Swagger UI 的访问路径，默认值为/swagger-ui/index.html
+#    path: /swagger-ui/index.html
+#    # 指定OpenAPI文档的URL（注意这里一定要与api-docs.path保持一致，否则会请求失败）
+#    url: /v3/api-docs
+#    # 是否禁用Swagger UI自带的示例接口（如 Petstore 等默认接口），默认值为false，仅展示当前项目的 API
+#    disable-swagger-default-url: false
+#  api-docs:
+#    # 是否启用OpenAPI文档端点，默认为true
+#    enabled: true
+#    # OpenAPI 3规范的文档访问路径，默认值为/v3/api-docs
+#    path: /api-docs

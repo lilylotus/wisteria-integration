@@ -1,0 +1,16 @@
+
+dependencies {
+    implementation(project(":wisteria-commons"))
+
+    implementation("jakarta.validation:jakarta.validation-api")
+    implementation("org.springframework.boot:spring-boot-starter-web")
+    implementation("org.springframework.boot:spring-boot-starter-validation")
+    implementation("org.springframework.cloud:spring-cloud-starter-openfeign")
+
+    /* spring boot jdbc */
+    compileOnly('com.mysql:mysql-connector-j:9.2.0')
+//    implementation 'org.springframework.boot:spring-boot-starter-jdbc'
+//    implementation "com.baomidou:mybatis-plus-boot-starter:${MybatisPlusVersion}"
+    compileOnly('org.mybatis:mybatis:3.5.19')
+
+}

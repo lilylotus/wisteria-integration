@@ -1,0 +1,129 @@
+server:
+  port: 51200
+  undertow:
+    threads:
+      # 创建工作线程的的主线程，默认是可用处理器数量
+      io: 4
+      # 工作线程数，默认是 I/O 线程的 8 倍，I/O 线程默认是可用处理器数量
+      worker: 8
+
+spring:
+  application:
+    name: CloudResilience4j
+  cloud:
+    inetutils:
+      preferredNetworks:
+        - 10.4
+    nacos:
+      server-addr: 127.0.0.1:8848
+      config:
+        enabled: true
+        file-extension: yml
+      discovery:
+        enabled: true
+
+feign:
+  client:
+    config:
+      default:
+        connectTimeout: 3000
+        readTimeout: 3000
+
+# 熔断器配置
+resilience4j.circuitbreaker:
+  configs:
+    default:
+      # 熔断器配置
+      slidingWindowSize: 10                    # 滑动窗口大小
+      slidingWindowType: COUNT_BASED           # 基于计数的滑动窗口
+      failureRateThreshold: 50                 # 失败率阈值百分比
+      waitDurationInOpenState: 10s           # 开启状态的等待时间
+      permittedNumberOfCallsInHalfOpenState: 3 # 半开状态允许的调用次数
+      automaticTransitionFromOpenToHalfOpenEnabled: true # 自动从开启转为半开
+    #      recordExceptions:                        # 记录为失败异常的列表
+    #         java.io.IOException
+    #         java.util.concurrent.TimeoutException
+    #         org.springframework.web.client.HttpServerErrorException
+    #      ignoreExceptions:                        # 忽略的异常列表
+    # 自定义配置
+    strict:
+      slidingWindowSize: 20
+      failureRateThreshold: 30
+      waitDurationInOpenState: 30s
+      permittedNumberOfCallsInHalfOpenState: 5
+    lenient:
+      slidingWindowSize: 5
+      failureRateThreshold: 70
+      waitDurationInOpenState: 5s
+  # 实例配置
+#  instances:
+#    userService:
+#      baseConfig: default
+#      waitDurationInOpenState: 15s
+
+# 限流器配置
+resilience4j.ratelimiter:
+  configs:
+    default:
+      limitForPeriod: 2            # 每个周期内的请求限制
+      limitRefreshPeriod: 10s       # 限制刷新周期
+      timeoutDuration: 0             # 线程等待权限的超时时间
+      allowHealthIndicatorToFail: true
+      subscribeForEvents: true
+      registerHealthIndicator: true
+    strictLimit:
+      limitForPeriod: 5
+      limitRefreshPeriod: 5s
+      timeoutDuration: 100ms
+    burstLimit:
+      limitForPeriod: 100
+      limitRefreshPeriod: 10s
+      timeoutDuration: 5s
+  instances:
+    RateLimiterService:
+      baseConfig: default
+
+# 重试
+resilience4j.retry:
+  configs:
+    default:
+      maxAttempts: 3                    # 最大重试次数
+      waitDuration: 500ms               # 重试间隔
+    #      retryExceptions:                  # 需要重试的异常
+    #         org.springframework.web.client.ResourceAccessException
+    #         java.net.SocketTimeoutException
+    #      ignoreExceptions:                 # 忽略的异常
+    #         com.example.BusinessException
+    # 激进
+    aggressiveRetry:
+      maxAttempts: 5
+      waitDuration: 200ms
+      enableExponentialBackoff: true   # 启用指数退避
+      exponentialBackoffMultiplier: 2  # 指数乘数
+    # 保守
+    conservativeRetry:
+      maxAttempts: 2
+      waitDuration: 2s
+  instances:
+    paymentService:
+      baseConfig: aggressiveRetry
+    emailService:
+      baseConfig: conservativeRetry
+
+# 隔舱配置
+resilience4j.bulkhead:
+  configs:
+    default:
+      maxConcurrentCalls: 1          # 最大并发调用数
+      maxWaitDuration: 0ms            # 最大等待时间
+    strictBulkhead:
+      maxConcurrentCalls: 10
+      maxWaitDuration: 100ms
+    lenientBulkhead:
+      maxConcurrentCalls: 50
+      maxWaitDuration: 500ms
+  instances:
+    reportService:
+      baseConfig: strictBulkhead
+    analyticsService:
+      baseConfig: lenientBulkhead

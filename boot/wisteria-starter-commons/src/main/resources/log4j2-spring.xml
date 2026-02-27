@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Configuration monitorInterval="10">
+
+    <!--日志级别以及优先级排序: OFF > FATAL > ERROR > WARN > INFO > DEBUG > TRACE > ALL -->
+    <!--变量配置-->
+    <Properties>
+        <property name="APPENDER_PATTERN" value="%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] [%-5level] [%X{traceId}:%X{spanId}] %logger{36} - %msg%n"/>
+        <property name="LOG_ROOT_DIR" value="./logs"/>
+    </Properties>
+
+    <Appenders>
+        <!-- https://logging.apache.org/log4j/2.x/manual/appenders.html#ConsoleAppender -->
+        <Console name="Console">
+            <PatternLayout pattern="${APPENDER_PATTERN}"/>
+        </Console>
+
+        <!-- 适用于：低吞吐量、资源受限、兼容性要求高 -->
+        <!-- https://logging.apache.org/log4j/2.x/manual/appenders/rolling-file.html -->
+        <RollingFile name="RollingFileAppender"
+                     fileName="${LOG_ROOT_DIR}/rolling/rolling-file.log"
+                     filePattern="${LOG_ROOT_DIR}/rolling/rolling-file-%d{yyyy-MM-dd}-%i.log.gz">
+            <PatternLayout pattern="${APPENDER_PATTERN}"/>
+            <!--<ThresholdFilter level="INFO" onMatch="ACCEPT" onMismatch="NEUTRAL"/>-->
+            <Policies>
+                <OnStartupTriggeringPolicy/>
+                <!-- <number> [ " " ] [<unit>] k, kB, M, MB, G, GB, T, TB -->
+                <SizeBasedTriggeringPolicy size="300 MB"/>
+                <TimeBasedTriggeringPolicy interval="1" modulate="true"/>
+            </Policies>
+            <!-- Minimum / Maximum value for the %i conversion pattern -->
+            <DefaultRolloverStrategy>
+                <Delete basePath="${LOG_ROOT_DIR}/rolling/" maxDepth="1">
+                    <!-- 并将每天滚动一次，在每次滚动期间，此配置将删除与 "*/app-*.log.gz" 匹配且年龄在 15 天或更旧的文件
+                       但保留最近的 2 GB 或最近的 20 个文件，以先到者为准 -->
+                    <IfFileName glob="rolling-file-*.log.gz">
+                        <IfAny>
+                            <IfLastModified age="P15D"/>
+                            <IfAccumulatedFileCount exceeds="50"/>
+                            <IfAccumulatedFileSize exceeds="2 GB"/>
+                        </IfAny>
+                    </IfFileName>
+                </Delete>
+            </DefaultRolloverStrategy>
+        </RollingFile>
+
+        <!-- 适用于：高吞吐量、低延迟、性能要求高 -->
+        <!-- https://logging.apache.ac.cn/log4j/2.x/manual/appenders.html#rollingrandomaccessfileappender -->
+        <RollingRandomAccessFile name="RollingRandomAccessFileAppender"
+                                 fileName="${LOG_ROOT_DIR}/random/rolling-random.log"
+                                 filePattern="${LOG_ROOT_DIR}/random/rolling-random-%d{yyyy-MM-dd}-%i.log.gz"
+                                 immediateFlush="false"
+                                 bufferSize="262144">
+            <!-- 256KB 缓冲区 -->
+            <PatternLayout pattern="${APPENDER_PATTERN}" charset="UTF-8"/>
+            <!-- 日志级别 -->
+            <!--<ThresholdFilter level="INFO" onMatch="ACCEPT" onMismatch="NEUTRAL"/>-->
+            <!-- 日志分割策略 -->
+            <Policies>
+                <!-- 基于时间的滚动策略 -->
+                <TimeBasedTriggeringPolicy interval="1" modulate="true"/>
+                <!-- 基于大小的滚动策略 -->
+                <SizeBasedTriggeringPolicy size="300 MB"/>
+                <!-- 启动时触发滚动 -->
+                <!--<OnStartupTriggeringPolicy />-->
+            </Policies>
+            <!-- 日志删除策略 -->
+            <DefaultRolloverStrategy>
+                <Delete basePath="${LOG_ROOT_DIR}/random/" maxDepth="1">
+                    <!-- 并将每天滚动一次，在每次滚动期间，此配置将删除与 "*/app-*.log.gz" 匹配且年龄在 15 天或更旧的文件
+                       但保留最近的 2 GB 或最近的 20 个文件，以先到者为准 -->
+                    <IfFileName glob="rolling-random-*.log.gz">
+                        <IfAny>
+                            <IfLastModified age="P15D"/>
+                            <IfAccumulatedFileCount exceeds="50"/>
+                            <IfAccumulatedFileSize exceeds="2 GB"/>
+                        </IfAny>
+                    </IfFileName>
+                </Delete>
+            </DefaultRolloverStrategy>
+        </RollingRandomAccessFile>
+
+    </Appenders>
+
+    <Loggers>
+        <logger name="cn.wisteria.boot.mybatis" level="DEBUG" additivity="false">
+            <appender-ref ref="Console"/>
+        </logger>
+        <!--<AsyncLogger name="cn" level="INFO" additivity="false">
+            <AppenderRef ref="Console"/>
+            <AppenderRef ref="RollingRandomAccessFileAppender"/>
+        </AsyncLogger>-->
+        <Root level="INFO">
+            <AppenderRef ref="Console"/>
+        </Root>
+    </Loggers>
+
+</Configuration>

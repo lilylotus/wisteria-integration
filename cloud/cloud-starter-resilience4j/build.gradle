@@ -1,0 +1,6 @@
+
+dependencies {
+    implementation(project(":wisteria-commons"))
+    implementation(project(":wisteria-starter-commons"))
+    implementation 'org.springframework.cloud:spring-cloud-starter-circuitbreaker-reactor-resilience4j'
+}

@@ -1,0 +1,188 @@
+plugins {
+	id 'java'
+    id 'java-library'
+	id 'org.springframework.boot' version "${SpringBootVersion}"
+	id 'io.spring.dependency-management' version '1.1.7'
+}
+
+group = 'cn.wisteria'
+version = "${ProjectVersion}"
+description = 'Spring Cloud practice'
+
+java {
+	toolchain {
+		languageVersion = JavaLanguageVersion.of(11)
+	}
+}
+
+configurations {
+	compileOnly {
+		extendsFrom annotationProcessor
+	}
+    configureEach {
+        exclude group: 'org.springframework.boot', module: 'spring-boot-starter-logging'
+    }
+}
+
+repositories {
+	maven { url 'https://maven.aliyun.com/repository/public/' }
+	mavenCentral()
+}
+
+ext {
+	// set('springCloudVersion', "${SpringCloudVersion}")
+}
+
+dependencies {
+    /* spring boot */
+    implementation("org.springframework.boot:spring-boot-starter-web") {
+        exclude(group: 'org.springframework.boot', module: 'spring-boot-starter-tomcat')
+    }
+    implementation 'org.springframework.boot:spring-boot-starter-undertow'
+
+    implementation 'com.lmax:disruptor:3.4.4'
+    implementation 'org.apache.logging.log4j:log4j-web:2.24.3'
+    implementation 'org.springframework.boot:spring-boot-starter-log4j2'
+    implementation 'org.springframework.boot:spring-boot-starter-validation'
+
+    /* spring cloud*/
+	implementation 'org.springframework.cloud:spring-cloud-starter'
+    implementation 'com.github.ben-manes.caffeine:caffeine:3.2.2'
+    implementation 'org.springframework.cloud:spring-cloud-starter-openfeign'
+    implementation 'org.springframework.cloud:spring-cloud-starter-loadbalancer'
+
+    /* spring cloud nacos */
+    implementation "com.alibaba.cloud:spring-cloud-starter-alibaba-nacos-config:${NacosCloudVersion}"
+    implementation "com.alibaba.cloud:spring-cloud-starter-alibaba-nacos-discovery:${NacosCloudVersion}"
+
+    implementation "org.mapstruct:mapstruct:${MapstructVersion}"
+
+    compileOnly 'org.projectlombok:lombok'
+	annotationProcessor 'org.projectlombok:lombok'
+	annotationProcessor 'org.springframework.boot:spring-boot-configuration-processor'
+    annotationProcessor "org.mapstruct:mapstruct-processor:${MapstructVersion}"
+	testImplementation 'org.springframework.boot:spring-boot-starter-test'
+	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+dependencyManagement {
+	imports {
+		mavenBom "org.springframework.cloud:spring-cloud-dependencies:${SpringCloudVersion}"
+	}
+}
+
+subprojects {
+    project.setGroup(rootProject.group)
+    project.setVersion(rootProject.version)
+
+    apply plugin: 'java'
+    apply plugin: 'java-library'
+    apply plugin: 'org.springframework.boot'
+    apply plugin: 'io.spring.dependency-management'
+
+    java {
+        toolchain {
+            languageVersion = JavaLanguageVersion.of(11)
+        }
+    }
+
+    repositories {
+        maven { url 'https://maven.aliyun.com/repository/public/' }
+        mavenCentral()
+    }
+
+    dependencies {
+        implementation "jakarta.servlet:jakarta.servlet-api:4.0.4"
+        implementation "org.mapstruct:mapstruct:${MapstructVersion}"
+
+        compileOnly 'org.projectlombok:lombok'
+        annotationProcessor 'org.projectlombok:lombok'
+        annotationProcessor "org.mapstruct:mapstruct-processor:${MapstructVersion}"
+    }
+
+    if (name.startsWith("boot") || name.startsWith("cloud")) {
+
+        dependencies {
+            implementation("org.springframework.boot:spring-boot-starter-web") {
+                exclude(group: 'org.springframework.boot', module: 'spring-boot-starter-tomcat')
+            }
+            implementation 'org.springframework.boot:spring-boot-starter-undertow'
+
+            implementation 'com.lmax:disruptor:3.4.4'
+            implementation 'org.apache.logging.log4j:log4j-web:2.24.3'
+            implementation 'org.springframework.boot:spring-boot-starter-log4j2'
+            implementation 'org.springframework.boot:spring-boot-starter-validation'
+
+            implementation 'org.springframework.boot:spring-boot-starter-aop'
+
+            // spring doc
+            implementation "org.springdoc:springdoc-openapi-ui:${SpringdocVersion}"
+            // spring boot monitor (Actuator + Micrometer [prometheus])
+            implementation 'io.micrometer:micrometer-registry-prometheus'
+            implementation 'org.springframework.boot:spring-boot-starter-actuator'
+
+            annotationProcessor 'org.springframework.boot:spring-boot-configuration-processor'
+            testImplementation 'org.springframework.boot:spring-boot-starter-test'
+            testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+        }
+
+        if (name.startsWith("cloud")) {
+            dependencies {
+                implementation 'com.github.ben-manes.caffeine:caffeine:3.2.2'
+                implementation 'org.springframework.cloud:spring-cloud-starter'
+                implementation 'org.springframework.cloud:spring-cloud-starter-openfeign'
+                implementation 'org.springframework.cloud:spring-cloud-starter-loadbalancer'
+
+                implementation "com.alibaba.cloud:spring-cloud-starter-alibaba-nacos-config:${NacosCloudVersion}"
+                implementation "com.alibaba.cloud:spring-cloud-starter-alibaba-nacos-discovery:${NacosCloudVersion}"
+            }
+        }
+
+    } else {
+        dependencies {
+            implementation("org.junit.jupiter:junit-jupiter:5.8.2")
+
+            implementation("org.apache.logging.log4j:log4j-jul:2.17.2")
+            implementation("org.apache.logging.log4j:log4j-slf4j-impl:2.17.2")
+        }
+        tasks.named("bootJarMainClassName") {
+            it.enabled = false
+        }
+        tasks.named("bootJar") {
+            it.enabled = false
+        }
+    }
+
+    dependencyManagement {
+        imports {
+            mavenBom "org.springframework.cloud:spring-cloud-dependencies:${SpringCloudVersion}"
+        }
+    }
+}
+
+allprojects {
+    configurations {
+        compileOnly {
+            extendsFrom annotationProcessor
+        }
+        configureEach {
+            exclude group: 'org.springframework.boot', module: 'spring-boot-starter-logging'
+            exclude(group: 'org.springframework.boot', module: 'spring-boot-starter-tomcat')
+        }
+    }
+
+    tasks.named('test') { useJUnitPlatform() }
+
+    tasks.named('clean') {
+        /*println("project clean [" + projectDir.getAbsolutePath() + File.separator + "out]")*/
+        delete(projectDir.getAbsolutePath() + File.separator + "out")
+    }
+
+    /* Gradle 指定编码,Java 编译的时候缺省状态下会因为中文字符而失败 */
+    [compileJava, compileTestJava, javadoc]*.options*.encoding = 'UTF-8'
+    tasks.withType(JavaCompile).configureEach {
+        options.encoding = 'UTF-8'
+        options.compilerArgs << "-Xlint:deprecation"
+    }
+}
+

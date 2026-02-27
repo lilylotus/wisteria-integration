@@ -1,0 +1,68 @@
+server:
+  port: 51000
+  undertow:
+    threads:
+      # 创建工作线程的的主线程，默认是可用处理器数量
+      io: 4
+      # 工作线程数，默认是 I/O 线程的 8 倍，I/O 线程默认是可用处理器数量
+      worker: 8
+
+spring:
+  application:
+    name: BootStarter
+  cloud:
+    inetutils:
+      preferredNetworks:
+        - 10.4
+    nacos:
+      server-addr: 127.0.0.1:8848
+      config:
+        enabled: true
+        file-extension: yml
+      discovery:
+        enabled: true
+
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    type: com.zaxxer.hikari.HikariDataSource
+    url: jdbc:mysql://127.0.0.1:3306/test?useSSL=false&defaultCharacter=UTF-8&useUnicode=true&serverTimeZone=Asia/Shanghai
+    username: root
+    password: mysql
+    hikari:
+      pool-name: BootStarterTemplate
+      # connections = (core_count * 2) + effective_spindle_count
+      maximum-pool-size: 10
+      minimum-idle: 4
+      # 连接在池中闲置的最大时间 (毫秒)。只有在 minimum-idle 配置生效时才有意义。
+      # 建议设置：600000 (10分钟) 或根据业务空闲期调整。
+      idle-timeout: 600000
+      # 连接超时时间 (毫秒)。等待连接池分配连接的最大时长，超过此时间还未获得连接则抛出SQLException。
+      # 默认值：30000 (30秒)，建议设置：2000-5000 ms
+      connection-timeout: 3000
+      # 连接最大存活时间 (毫秒)。此设置有助于缓解数据库端因不活跃连接而引发的超时问题。
+      # 绝对不应等于或大于数据库的 wait_timeout/interactive_timeout。
+      # MySQL 默认 wait_timeout 为 8小时 (28800000ms)，建议设置为比其小 1-2 分钟。
+      max-lifetime: 28700000 # 约 7小时 58分钟
+      # 验证连接有效性的超时时间
+      validation-timeout: 1000
+
+# org.mybatis.spring.boot.autoconfigure.MybatisProperties
+mybatis:
+  # Location of MyBatis xml config file.
+  configLocation: classpath:mybatis/mybatis-config.xml
+  # Packages to search type aliases. (Package delimiters are ",; \t\n")
+  typeAliasesPackage: org.example.mybatis.entity
+  # Locations of MyBatis mapper files.
+  mapperLocations: classpath*:mybatis/mapper/*.xml
+# com.baomidou.mybatisplus.autoconfigure.MybatisPlusProperties
+mybatis-plus:
+  configLocation: classpath:mybatis/mybatis-config.xml
+  mapperLocations: classpath*:mybatis/mapper/*.xml
+  typeAliasesPackage: cn.wisteria.boot.mybatis.entity
+
+feign:
+  client:
+    config:
+      default:
+        connect-timeout: 3000
+        read-timeout: 3000

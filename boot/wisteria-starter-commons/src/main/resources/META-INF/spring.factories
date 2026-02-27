@@ -1,0 +1,5 @@
+org.springframework.boot.env.EnvironmentPostProcessor=\
+cn.wisteria.boot.env.CustomEnvironmentPostProcessor
+
+#org.springframework.boot.autoconfigure.EnableAutoConfiguration=\
+#cn.wisteria.boot.WisteriaBootConfiguration

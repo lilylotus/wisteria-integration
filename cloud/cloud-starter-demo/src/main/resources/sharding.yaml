@@ -1,0 +1,64 @@
+# 配置数据源
+dataSources:
+  ds_0:
+    dataSourceClassName: com.zaxxer.hikari.HikariDataSource
+    driverClassName: com.mysql.cj.jdbc.Driver
+    jdbcUrl: jdbc:mysql://127.0.0.1:3306/test?useSSL=false&defaultCharacter=UTF-8&useUnicode=true&serverTimeZone=Asia/Shanghai
+    username: root
+    password: mysql
+  ds_1:
+    dataSourceClassName: com.zaxxer.hikari.HikariDataSource
+    driverClassName: com.mysql.cj.jdbc.Driver
+    jdbcUrl: jdbc:mysql://127.0.0.1:3306/test1?useSSL=false&defaultCharacter=UTF-8&useUnicode=true&serverTimeZone=Asia/Shanghai
+    username: root
+    password: mysql
+
+rules:
+  - !SHARDING
+    shardingAlgorithms: # 分片算法 https://shardingsphere.apache.org/document/current/cn/dev-manual/sharding/
+      batch_test_inline: # 定义名称，在规则后引用
+        type: INLINE # 基于行表达式的分片算法，这里使用 MOD 会报错
+        props: # 属性
+          algorithm-expression: batch_test_$->{id % 3} # 表达式
+          #allow-range-query-with-inline-sharding: true # 允许范围查询
+      batch_test_db_inline:
+        type: INLINE
+        props:
+          algorithm-expression: ds_$->{id % 2} # 表示 ds_0, ds_1
+      mod_4:
+        type: MOD # 基于 MOD 的分片算法
+        props:
+          sharding-count: 4 # 分片数量，即对值进行取余
+
+    keyGenerators: # 分布式主键生成器: https://shardingsphere.apache.org/document/current/cn/user-manual/common-config/builtin-algorithm/keygen/
+      snowflake: # 定义名称，在上面引用
+        type: SNOWFLAKE # 使用雪花算法，Long
+      uuid:    # 定义名称
+        type: UUID # 字符串主键，String
+
+    tables: # 手工分片规则配置
+      batch_test: # 逻辑表名称
+        actualDataNodes: ds_$->{0..1}.batch_test_$->{0..3} # 实际数据节点
+        databaseStrategy: # 分库策略
+          standard: # 用于单分片键的标准分片场景
+            shardingColumn: id # 分片列名称
+            shardingAlgorithmName: batch_test_db_inline # 分片算法名称
+        tableStrategy: # 分表策略
+          standard:
+            shardingColumn: id
+            shardingAlgorithmName: batch_test_inline
+        keyGenerateStrategy: # 分布式序列策略
+          column: id # 自增列名称
+          keyGeneratorName: snowflake # 分布式序列算法名称
+
+  - !SINGLE # 单表规则配置，单表规则优先级高于分库分表规则
+    tables:
+      # MySQL 风格
+#      - ds_0.tb_user_data # 加载指定单表
+       - ds_0.* # 加载指定数据源中的全部单表
+#       - "*.*" # 加载全部单表
+
+# 属性配置：https://shardingsphere.apache.org/document/current/cn/user-manual/common-config/props/
+props:
+  sql-show: true # 控制台打印改写后的 SQL，便于排错，默认为 false
+  check-table-metadata-enabled: false # 在程序启动和更新时，是否检查分片元数据的结构一致性，默认为 false

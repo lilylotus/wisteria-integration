@@ -1,0 +1,101 @@
+server:
+  port: 51100
+  undertow:
+    threads:
+      # 创建工作线程的的主线程，默认是可用处理器数量
+      io: 4
+      # 工作线程数，默认是 I/O 线程的 8 倍，I/O 线程默认是可用处理器数量
+      worker: 8
+
+spring:
+  application:
+    name: BootStarterGateway
+  cloud:
+    inetutils:
+      preferredNetworks:
+        - 10.4
+    nacos:
+      server-addr: 127.0.0.1:8848
+      config:
+        enabled: true
+        file-extension: yml
+      discovery:
+        enabled: true
+
+    gateway:
+      default-filters:
+        - DedupeResponseHeader=Vary Access-Control-Allow-Origin Access-Control-Allow-Credentials, RETAIN_FIRST
+      globalcors:
+        corsConfigurations:
+          '[/**]':
+            allowedOriginPatterns: '*'
+            #allowedOrigins: "*"
+            allowCredentials: true
+            allowedMethods: "*"
+            allowedHeaders: "*"
+      # 自定义指定全局过滤器是否启用 (前缀 + GlobalFilter）
+      global-filter:
+        customer:
+          enabled: true
+      # 自定义指定路由断言是否启用 (前缀 + RoutePredicateFactory）
+      predicate:
+        customer:
+          enabled: true
+      # 自定义指定过滤器是否启用 (前缀 + GatewayFilterFactory）
+      filter:
+        customer:
+          enabled: true
+#      loadbalancer:
+#        use404: false
+#      # global http timeouts configuration
+#      httpclient:
+#        pool:
+#          max-idle-time: 10000
+#        # milliseconds
+#        connect-timeout: 3000
+#        # java.time.Duration
+#        response-timeout: 10s
+#      # GatewayProperties
+      routes:
+        - id: BootDemo
+          uri: http://127.0.0.1:54100
+          predicates:
+            - Path=/demo/**
+          filters:
+            - StripPrefix=1
+            - PreserveHostHeader
+#        - id: boot
+#          uri: lb://boot
+#          predicates:
+#            - Path=/boot/**
+#            - Customer=customer, \d+
+#          filters:
+#            - StripPrefix=1
+#            - Customer=customer, customerValue
+#          metadata:
+#            # milliseconds
+#            response-timeout: 5000
+#            # milliseconds
+#            connect-timeout: 3000
+#        - id: segment
+#          uri: lb://boot
+#          predicates:
+#            - Path=/segment/{segment}
+#            - Customer=customer, \d+
+#          filters:
+#            - Customer=customer, customer-{segment}
+#            - StripPrefix=1
+
+feign:
+  client:
+    config:
+      default:
+        connect-timeout: 3000
+        read-timeout: 3000
+
+#logging:
+#  level:
+#    com.alibaba.cloud.nacos.discovery.NacosWatch: OFF
+#    org.springframework.beans.factory.support.DisposableBeanAdapter: ERROR
+
+

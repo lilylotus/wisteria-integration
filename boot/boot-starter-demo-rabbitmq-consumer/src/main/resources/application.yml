@@ -1,0 +1,17 @@
+spring:
+  rabbitmq:
+    host: 10.4.100.33
+    port: 5672
+    username: rabbitmq
+    password: rabbitmq
+    listener:
+      simple:
+        acknowledge-mode: manual
+        # 设置 prefetch 限制，防止一次性拉太多消息。
+        prefetch: 10
+        retry:
+          enabled: true
+          max-attempts: 3
+          initial-interval: 1000
+          multiplier: 2
+
