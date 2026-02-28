@@ -17,7 +17,7 @@ processors:
     spike_limit_mib: 128
 
 exporters:
-  otlp:
+  otlp_grpc:
     endpoint: otel-gateway:4317
     tls:
       insecure: true
@@ -27,12 +27,12 @@ service:
     traces:
       receivers: [otlp]
       processors: [memory_limiter, batch]
-      exporters: [otlp]
+      exporters: [otlp_grpc]
     metrics:
       receivers: [otlp]
       processors: [batch]
-      exporters: [otlp]
+      exporters: [otlp_grpc]
     logs:
       receivers: [otlp]
       processors: [batch]
-      exporters: [otlp]
+      exporters: [otlp_grpc]
