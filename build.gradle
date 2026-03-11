@@ -11,7 +11,7 @@ description = 'Spring Cloud practice'
 
 java {
 	toolchain {
-		languageVersion = JavaLanguageVersion.of(11)
+		languageVersion = JavaLanguageVersion.of(17)
 	}
 }
 
@@ -40,14 +40,14 @@ dependencies {
     }
     implementation 'org.springframework.boot:spring-boot-starter-undertow'
 
-    implementation 'com.lmax:disruptor:3.4.4'
-    implementation 'org.apache.logging.log4j:log4j-web:2.24.3'
+    implementation "com.lmax:disruptor:${DisruptorVersion}"
+    implementation "org.apache.logging.log4j:log4j-web:${Log4jWebVersion}"
     implementation 'org.springframework.boot:spring-boot-starter-log4j2'
     implementation 'org.springframework.boot:spring-boot-starter-validation'
 
     /* spring cloud*/
 	implementation 'org.springframework.cloud:spring-cloud-starter'
-    implementation 'com.github.ben-manes.caffeine:caffeine:3.2.2'
+    implementation "com.github.ben-manes.caffeine:caffeine:${CaffeineVersion}"
     implementation 'org.springframework.cloud:spring-cloud-starter-openfeign'
     implementation 'org.springframework.cloud:spring-cloud-starter-loadbalancer'
 
@@ -82,7 +82,7 @@ subprojects {
 
     java {
         toolchain {
-            languageVersion = JavaLanguageVersion.of(11)
+            languageVersion = JavaLanguageVersion.of(17)
         }
     }
 
@@ -92,7 +92,7 @@ subprojects {
     }
 
     dependencies {
-        implementation "jakarta.servlet:jakarta.servlet-api:4.0.4"
+        implementation "jakarta.servlet:jakarta.servlet-api:${JakartaServletApiVersion}"
         implementation "org.mapstruct:mapstruct:${MapstructVersion}"
 
         compileOnly 'org.projectlombok:lombok'
@@ -108,8 +108,8 @@ subprojects {
             }
             implementation 'org.springframework.boot:spring-boot-starter-undertow'
 
-            implementation 'com.lmax:disruptor:3.4.4'
-            implementation 'org.apache.logging.log4j:log4j-web:2.24.3'
+            implementation "com.lmax:disruptor:${DisruptorVersion}"
+            implementation "org.apache.logging.log4j:log4j-web:${Log4jWebVersion}"
             implementation 'org.springframework.boot:spring-boot-starter-log4j2'
             implementation 'org.springframework.boot:spring-boot-starter-validation'
 
@@ -128,7 +128,7 @@ subprojects {
 
         if (name.startsWith("cloud")) {
             dependencies {
-                implementation 'com.github.ben-manes.caffeine:caffeine:3.2.2'
+                implementation "com.github.ben-manes.caffeine:caffeine:${CaffeineVersion}"
                 implementation 'org.springframework.cloud:spring-cloud-starter'
                 implementation 'org.springframework.cloud:spring-cloud-starter-openfeign'
                 implementation 'org.springframework.cloud:spring-cloud-starter-loadbalancer'
@@ -140,12 +140,12 @@ subprojects {
 
     } else {
         dependencies {
-            implementation("org.junit.jupiter:junit-jupiter:5.8.2")
+            implementation("org.junit.jupiter:junit-jupiter:${JunitJupiterVersion}")
 
-            implementation("org.apache.logging.log4j:log4j-jul:2.17.2")
-            implementation("org.apache.logging.log4j:log4j-slf4j-impl:2.17.2")
+            implementation("org.apache.logging.log4j:log4j-jul:${Log4j2Version}")
+            implementation("org.apache.logging.log4j:log4j-slf4j-impl:${Log4j2Version}")
         }
-        tasks.named("bootJarMainClassName") {
+        tasks.named("resolveMainClassName") {
             it.enabled = false
         }
         tasks.named("bootJar") {

@@ -67,7 +67,7 @@ public class WisteriaGatewayGlobalFilter implements GlobalFilter, Ordered {
         HttpRequestContextHolder contextHolder = HttpRequestContextHolder.initContextHolder();
 
         String requestUri = request.getPath().toString();
-        String method = request.getMethodValue();
+        String method = request.getMethod().toString();
         final long start = System.currentTimeMillis();
         log.info("request [{}:{}] start", method, requestUri);
         contextHolder.init(requestUri, method, traceId, spanId);

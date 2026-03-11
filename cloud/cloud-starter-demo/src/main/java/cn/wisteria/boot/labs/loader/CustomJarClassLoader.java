@@ -1,6 +1,5 @@
 package cn.wisteria.boot.labs.loader;
 
-import org.apache.commons.io.IOUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
@@ -137,7 +136,7 @@ public class CustomJarClassLoader extends URLClassLoader {
             URL el = resources.nextElement();
             URLConnection urlConnection = el.openConnection();
             InputStream inputStream = urlConnection.getInputStream();
-            IOUtils.readLines(inputStream, StandardCharsets.UTF_8).forEach(System.out::println);
+            //IOUtils.readLines(inputStream, StandardCharsets.UTF_8).forEach(System.out::println);
         }
 
     }

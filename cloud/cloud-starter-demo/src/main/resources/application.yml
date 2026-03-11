@@ -8,6 +8,8 @@ server:
       worker: 8
 
 spring:
+  config:
+    import: 'optional:nacos:application.yml'
   application:
     name: BootStarter
   cloud:
@@ -49,36 +51,38 @@ spring:
       # 验证连接有效性的超时时间
       validation-timeout: 1000
 
-  redis:
-    database: 8
-    host: 127.0.0.1
-    port: 6379
-    password: redis
-    # username:
-    # 连接超时时间 2 秒，避免线程长时间阻塞
-    timeout: 2000ms
-    # Lettuce 连接池配置 【核心优化部分】
-    lettuce:
-      pool:
-        enabled: true     # 启用连接池
-        # max-active = (应用实例数 * 最大并发线程数) * 1.2
-        # 例如：2个实例，每个实例最大线程数（如 tomcat.threads.max）为 50
-        # 则可设置为 (2 * 50) * 1.2 ≈ 120
-        # 但最终值绝不能超过 Redis 服务器端的 maxclients 配置，并要为其预留一部分。
-        max-active: 64    # 最大连接数，根据并发和业务调整，推荐 (max_connections - 10) / instance_count
-        max-idle: 32       # 最大空闲连接数，建议是 max-active 的 1/2 到 2/3
-        min-idle: 8       # 最小空闲连接数，用于维持 warm-up，避免突发流量
-        max-wait: 2s  # 获取连接的最大等待时间，超时则抛异常。建议设置，避免无限等待拖垮服务
-        time-between-eviction-runs: 30s # 空闲连接检查的周期，默认即可
-      # 关闭超时时间，影响shutdown行为，生产环境建议设置
-      shutdown-timeout: 100ms
-    # 集群、哨兵模式配置（如果使用）
-    # cluster:
-    #   nodes: host1:port1,host2:port2
-    #   max-redirects: 3 # 最大重定向次数
-    # sentinel:
-    #   master: my-master
-    #   nodes: host1:port1,host2:port2
+  data:
+    redis:
+      database: 8
+      host: 127.0.0.1
+      port: 6379
+      password: redis
+      # username:
+      # 连接超时时间 2 秒，避免线程长时间阻塞
+      timeout: 2000ms
+      # Lettuce 连接池配置 【核心优化部分】
+      lettuce:
+        pool:
+          enabled: true     # 启用连接池
+          # max-active = (应用实例数 * 最大并发线程数) * 1.2
+          # 例如：2个实例，每个实例最大线程数（如 tomcat.threads.max）为 50
+          # 则可设置为 (2 * 50) * 1.2 ≈ 120
+          # 但最终值绝不能超过 Redis 服务器端的 maxclients 配置，并要为其预留一部分。
+          max-active: 64    # 最大连接数，根据并发和业务调整，推荐 (max_connections - 10) / instance_count
+          max-idle: 32       # 最大空闲连接数，建议是 max-active 的 1/2 到 2/3
+          min-idle: 8       # 最小空闲连接数，用于维持 warm-up，避免突发流量
+          max-wait: 2s  # 获取连接的最大等待时间，超时则抛异常。建议设置，避免无限等待拖垮服务
+          time-between-eviction-runs: 30s # 空闲连接检查的周期，默认即可
+        # 关闭超时时间，影响shutdown行为，生产环境建议设置
+        shutdown-timeout: 100ms
+      # 集群、哨兵模式配置（如果使用）
+      # cluster:
+      #   nodes: host1:port1,host2:port2
+      #   max-redirects: 3 # 最大重定向次数
+      # sentinel:
+      #   master: my-master
+      #   nodes: host1:port1,host2:port2
+
 
 # org.mybatis.spring.boot.autoconfigure.MybatisProperties
 mybatis:

@@ -1,13 +1,11 @@
 package cn.wisteria.boot.labs.loader;
 
-import org.apache.commons.io.IOUtils;
 
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
 import java.net.URL;
 import java.net.URLConnection;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -77,7 +75,7 @@ public class CustomClassLoader extends ClassLoader {
             URL resource = resources.nextElement();
             URLConnection urlConnection = resource.openConnection();
             InputStream inputStream = urlConnection.getInputStream();
-            IOUtils.readLines(inputStream, StandardCharsets.UTF_8).forEach(System.out::println);
+            //IOUtils.readLines(inputStream, StandardCharsets.UTF_8).forEach(System.out::println);
         }
     }
 }

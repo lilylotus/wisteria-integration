@@ -126,7 +126,7 @@ public class DynamicGatewayRefresh implements EnvironmentAware, SmartLifecycle, 
      */
     private void configRefreshListening(String listenFileName) {
         NacosConfigProperties properties = Binder.get(environment)
-            .bind(NacosConfigProperties.PREFIX, NACOS_CONFIG_PROPERTIES).get();
+            .bind("nacos", NACOS_CONFIG_PROPERTIES).get();
 
         properties.setEnvironment(environment);
         properties.setName(listenFileName);

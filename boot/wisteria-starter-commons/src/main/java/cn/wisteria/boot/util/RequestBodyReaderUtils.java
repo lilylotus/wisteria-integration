@@ -2,10 +2,10 @@ package cn.wisteria.boot.util;
 
 import cn.wisteria.boot.filter.RepeatableReadRequestWrapper;
 import cn.wisteria.common.util.JacksonUtils;
+import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.util.StringUtils;
 import org.springframework.web.util.ContentCachingRequestWrapper;
 
-import javax.servlet.http.HttpServletRequest;
 import java.nio.charset.StandardCharsets;
 import java.util.Collections;
 import java.util.Map;

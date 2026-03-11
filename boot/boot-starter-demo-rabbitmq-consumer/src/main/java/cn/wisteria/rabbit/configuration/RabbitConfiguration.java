@@ -50,7 +50,7 @@ public class RabbitConfiguration {
      */
     @Bean
     public RabbitListenerErrorHandler rabbitListenerErrorHandler() {
-        return (amqpMessage, springMessage, exception) -> {
+        return (amqpMessage, channel,springMessage, exception) -> {
             long deliveryTag = amqpMessage.getMessageProperties().getDeliveryTag();
             String correlationId = amqpMessage.getMessageProperties().getHeader("spring_returned_message_correlation");
             log.error("RabbitListener 处理消息时发生异常 - MessageId: {}, deliveryTag: {}", correlationId, deliveryTag, exception);

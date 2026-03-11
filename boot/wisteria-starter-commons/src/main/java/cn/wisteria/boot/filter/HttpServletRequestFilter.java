@@ -3,16 +3,16 @@ package cn.wisteria.boot.filter;
 import cn.wisteria.common.constant.ServletRequestConstant;
 import cn.wisteria.common.dto.HttpRequestContextHolder;
 import cn.wisteria.common.util.MDCUtils;
-import org.junit.platform.commons.util.StringUtils;
+import jakarta.servlet.*;
+import jakarta.servlet.annotation.WebFilter;
+import jakarta.servlet.http.Cookie;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import org.apache.commons.lang3.StringUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.core.Ordered;
 
-import javax.servlet.*;
-import javax.servlet.annotation.WebFilter;
-import javax.servlet.http.Cookie;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.util.Enumeration;
 

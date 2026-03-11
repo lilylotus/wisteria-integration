@@ -80,7 +80,7 @@
         </RollingRandomAccessFile>
 
         <!-- 异步包装器 -->
-        <Async name="AsyncAppender" bufferSize="${AsyncBufferSize}">
+        <Async name="AsyncAppender">
             <AppenderRef ref="RollingRandomAccessFileAppender"/>
             <!-- 使用无等待策略，避免阻塞 -->
             <!--<AsyncLoggerConfig.AsyncQueueFullPolicyFactory
