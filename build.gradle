@@ -115,8 +115,6 @@ subprojects {
 
             implementation 'org.springframework.boot:spring-boot-starter-aop'
 
-            // spring doc
-            implementation "org.springdoc:springdoc-openapi-ui:${SpringdocVersion}"
             // spring boot monitor (Actuator + Micrometer [prometheus])
             implementation 'io.micrometer:micrometer-registry-prometheus'
             implementation 'org.springframework.boot:spring-boot-starter-actuator'

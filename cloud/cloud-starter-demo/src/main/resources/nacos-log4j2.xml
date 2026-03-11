@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Configuration>
+
+    <!--日志级别以及优先级排序: OFF > FATAL > ERROR > WARN > INFO > DEBUG > TRACE > ALL -->
+    <!--变量配置-->
+    <Properties>
+        <property name="APPENDER_PATTERN" value="%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] [%-5level] [%X{traceId}:%X{spanId}] %logger{36} - %msg%n"/>
+    </Properties>
+
+    <Appenders>
+        <!-- https://logging.apache.org/log4j/2.x/manual/appenders.html#ConsoleAppender -->
+        <Console name="Console">
+            <PatternLayout pattern="${APPENDER_PATTERN}"/>
+        </Console>
+        <Console name="ASYNC_NAMING">
+            <PatternLayout pattern="${APPENDER_PATTERN}"/>
+        </Console>
+    </Appenders>
+
+    <Loggers>
+        <Root level="INFO">
+            <AppenderRef ref="Console"/>
+            <AppenderRef ref="ASYNC_NAMING"/>
+        </Root>
+    </Loggers>
+
+</Configuration>

@@ -8,12 +8,14 @@ server:
       worker: 8
 
 spring:
+  config:
+    import: 'optional:nacos:application.yml'
   application:
     name: BootStarterGateway
   cloud:
-    inetutils:
-      preferredNetworks:
-        - 10.4
+#    inetutils:
+#      preferredNetworks:
+#        - 10.4
     nacos:
       server-addr: 127.0.0.1:8848
       config:
@@ -22,80 +24,34 @@ spring:
       discovery:
         enabled: true
 
-    gateway:
-      default-filters:
-        - DedupeResponseHeader=Vary Access-Control-Allow-Origin Access-Control-Allow-Credentials, RETAIN_FIRST
-      globalcors:
-        corsConfigurations:
-          '[/**]':
-            allowedOriginPatterns: '*'
-            #allowedOrigins: "*"
-            allowCredentials: true
-            allowedMethods: "*"
-            allowedHeaders: "*"
-      # 自定义指定全局过滤器是否启用 (前缀 + GlobalFilter）
-      global-filter:
-        customer:
-          enabled: true
-      # 自定义指定路由断言是否启用 (前缀 + RoutePredicateFactory）
-      predicate:
-        customer:
-          enabled: true
-      # 自定义指定过滤器是否启用 (前缀 + GatewayFilterFactory）
-      filter:
-        customer:
-          enabled: true
-#      loadbalancer:
-#        use404: false
-#      # global http timeouts configuration
-#      httpclient:
-#        pool:
-#          max-idle-time: 10000
-#        # milliseconds
-#        connect-timeout: 3000
-#        # java.time.Duration
-#        response-timeout: 10s
-#      # GatewayProperties
-      routes:
-        - id: BootDemo
-          uri: http://127.0.0.1:54100
-          predicates:
-            - Path=/demo/**
-          filters:
-            - StripPrefix=1
-            - PreserveHostHeader
-#        - id: boot
-#          uri: lb://boot
-#          predicates:
-#            - Path=/boot/**
-#            - Customer=customer, \d+
-#          filters:
-#            - StripPrefix=1
-#            - Customer=customer, customerValue
-#          metadata:
-#            # milliseconds
-#            response-timeout: 5000
-#            # milliseconds
-#            connect-timeout: 3000
-#        - id: segment
-#          uri: lb://boot
-#          predicates:
-#            - Path=/segment/{segment}
-#            - Customer=customer, \d+
-#          filters:
-#            - Customer=customer, customer-{segment}
-#            - StripPrefix=1
-
-feign:
-  client:
-    config:
-      default:
-        connect-timeout: 3000
-        read-timeout: 3000
-
 #logging:
 #  level:
 #    com.alibaba.cloud.nacos.discovery.NacosWatch: OFF
 #    org.springframework.beans.factory.support.DisposableBeanAdapter: ERROR
 
+
+# http://127.0.0.1:51000/swagger-ui/index.html
+springdoc:
+  # SpringDoc 的 API 包扫描路径
+  # 如果不配置，自动扫描整个项目类路径，识别所有 @RestController、@RequestMapping 等注解，生成 API 文档
+  #  packages-to-scan: cn.wisteria.boot.controller
+  group-configs:
+    - group: "默认分组"
+      packages-to-scan: ["cn.wisteria"]
+    - group: "SpringDoc示例"
+      paths-to-match: ["/springdoc/**"]
+  swagger-ui:
+    # 是否开启swagger界面，依赖OpenApi，默认为true，如果要开启需要OpenApi同时开启
+    enabled: true
+    # 内置 Swagger UI 的访问路径，默认值为/swagger-ui/index.html
+    path: /swagger-ui/index.html
+    # 指定OpenAPI文档的URL（注意这里一定要与api-docs.path保持一致，否则会请求失败）
+    url: /v3/api-docs
+    # 是否禁用Swagger UI自带的示例接口（如 Petstore 等默认接口），默认值为false，仅展示当前项目的 API
+    disable-swagger-default-url: false
+  api-docs:
+    # 是否启用OpenAPI文档端点，默认为true
+    enabled: true
+    # OpenAPI 3规范的文档访问路径，默认值为/v3/api-docs
+    path: /api-docs
 

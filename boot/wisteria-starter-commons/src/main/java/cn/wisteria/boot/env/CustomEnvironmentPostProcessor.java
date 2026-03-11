@@ -28,7 +28,7 @@ public class CustomEnvironmentPostProcessor implements EnvironmentPostProcessor,
     public void postProcessEnvironment(ConfigurableEnvironment environment, SpringApplication application) {
         // 日志输出
         application.addInitializers(ctx -> log.replayTo(CustomEnvironmentPostProcessor.class));
-        for (PropertySource<?> source : environment.getPropertySources()) {
+        /*for (PropertySource<?> source : environment.getPropertySources()) {
             String name = source.getName();
             if (ConfigurableApplicationContext.SYSTEM_PROPERTIES_BEAN_NAME.equals(name)) {
                 // cloud nacos discovery 2021.1 -> UT015023: This Context has been already destroyed 关闭日志
@@ -38,7 +38,7 @@ public class CustomEnvironmentPostProcessor implements EnvironmentPostProcessor,
                 log.info("Block Cloud Nacos Discovery 2021.1 shutdown error record log.");
                 break;
             }
-        }
+        }*/
     }
 
     /**

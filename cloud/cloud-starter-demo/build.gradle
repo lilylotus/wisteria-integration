@@ -4,17 +4,23 @@ dependencies {
     implementation(project(":wisteria-starter-commons"))
 
     /* spring boot jdbc */
-    implementation 'com.mysql:mysql-connector-j:9.2.0'
+    implementation "com.mysql:mysql-connector-j:${MysqlDriverVersion}"
     implementation 'org.springframework.boot:spring-boot-starter-jdbc'
-    implementation "com.baomidou:mybatis-plus-boot-starter:${MybatisPlusVersion}"
+
+    //implementation "com.baomidou:mybatis-plus-boot-starter:${MybatisPlusVersion}"
+    implementation "com.baomidou:mybatis-plus-spring-boot3-starter:${MybatisPlusVersion}"
 
     implementation 'org.yaml:snakeyaml:2.4'
     implementation ('org.apache.shardingsphere:shardingsphere-jdbc:5.5.2') {
         exclude(group: 'org.apache.shardingsphere', module: 'shardingsphere-test-util')
     }
 
+    // spring doc / spring boot 3x -> springdoc-openapi-starter-webmvc-ui
+    // implementation "org.springdoc:springdoc-openapi-ui:${SpringdocVersion}"
+    implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:${SpringDocMvcVersion}")
+
     /* spring boot redis */
-    implementation 'org.apache.commons:commons-pool2:2.12.1'
+    implementation 'org.apache.commons:commons-pool2:2.13.1'
 //    implementation("com.fasterxml.jackson.datatype:jackson-datatype-jdk8:${JacksonVersion}")
 //    implementation("com.fasterxml.jackson.datatype:jackson-datatype-jsr310:${JacksonVersion}")
     implementation 'org.springframework.boot:spring-boot-starter-data-redis'

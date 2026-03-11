@@ -1,5 +1,5 @@
 CREATE TABLE tb_user_data (
-id int(11) NOT NULL AUTO_INCREMENT,
+id int NOT NULL AUTO_INCREMENT,
 name varchar(255),
 mobile varchar(16),
 id_card varchar(64),
