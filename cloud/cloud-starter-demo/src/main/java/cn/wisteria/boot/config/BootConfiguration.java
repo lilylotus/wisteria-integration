@@ -1,15 +1,11 @@
 package cn.wisteria.boot.config;
 
-import cn.wisteria.boot.nacos.NacosDiscoveryShutdownListener;
-import org.springframework.context.annotation.Bean;
+import cn.wisteria.boot.properties.BootProperties;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Configuration;
 
 @Configuration(proxyBeanMethods = false)
+@EnableConfigurationProperties(BootProperties.class)
 public class BootConfiguration {
-
-    @Bean
-    public NacosDiscoveryShutdownListener NacosDiscoveryShutdownListener() {
-        return new NacosDiscoveryShutdownListener();
-    }
 
 }

@@ -8,10 +8,12 @@ server:
       worker: 8
 
 spring:
-  config:
-    import: 'optional:nacos:application.yml'
   application:
     name: BootStarterGateway
+  profiles:
+    active: prod
+  config:
+    import: optional:nacos:${spring.application.name}-${spring.profiles.active}.yml
   cloud:
 #    inetutils:
 #      preferredNetworks:
@@ -23,6 +25,31 @@ spring:
         file-extension: yml
       discovery:
         enabled: true
+
+# https://docs.spring.io/spring-cloud-gateway/reference/spring-cloud-gateway-server-webflux.html
+    gateway:
+      server:
+        webflux:
+          httpclient:
+            connect-timeout: 3000
+            response-timeout: 5s
+          globalcors:
+            cors-configurations:
+              '[/**]':
+                allowedOrigins: "https://docs.spring.io"
+                allowedMethods: [GET, POST]
+          routes:
+          - id: boot_demo_route
+            uri: lb://BootDemo
+            predicates:
+              - Path=/demo/**
+            filters:
+              - RewritePath=/demo/?(?<segment>.*), /$\{segment}
+              - PreserveHostHeader
+            metadata:
+              # milliseconds
+              connect-timeout: 3000
+              response-timeout: 5000
 
 #logging:
 #  level:

@@ -9,17 +9,13 @@
 
     <Appenders>
         <!-- https://logging.apache.org/log4j/2.x/manual/appenders.html#ConsoleAppender -->
-        <Console name="Console">
-            <PatternLayout pattern="${APPENDER_PATTERN}"/>
-        </Console>
         <Console name="ASYNC_NAMING">
             <PatternLayout pattern="${APPENDER_PATTERN}"/>
         </Console>
     </Appenders>
 
     <Loggers>
-        <Root level="INFO">
-            <AppenderRef ref="Console"/>
+        <Root level="WARN">
             <AppenderRef ref="ASYNC_NAMING"/>
         </Root>
     </Loggers>

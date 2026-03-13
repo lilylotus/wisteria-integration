@@ -1,0 +1,17 @@
+#spring:
+#  application:
+#    name: BootStarter
+#  profiles:
+#    active: prod
+#  cloud:
+#    inetutils:
+#      preferredNetworks:
+#        - 10.4
+#    nacos:
+#      server-addr: 127.0.0.1:8848
+#      config:
+#        enabled: true
+#        fileExtension: yml
+#        name: ${spring.application.name}
+#      discovery:
+#        enabled: true

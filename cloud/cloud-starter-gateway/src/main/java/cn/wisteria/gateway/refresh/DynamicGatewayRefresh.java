@@ -227,7 +227,7 @@ public class DynamicGatewayRefresh implements EnvironmentAware, SmartLifecycle, 
                 if (log.isDebugEnabled()) {
                     log.debug("Refresh Gateway Properties");
                 }
-            } catch (IOException e) {
+            } catch (Exception e) {
                 log.error("解析 gateway 配置变更文件内容 [{}] 异常", configInfo, e);
             }
 

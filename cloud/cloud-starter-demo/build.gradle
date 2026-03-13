@@ -3,6 +3,8 @@ dependencies {
     implementation(project(":wisteria-commons"))
     implementation(project(":wisteria-starter-commons"))
 
+    implementation 'org.springframework.cloud:spring-cloud-starter-bootstrap'
+
     /* spring boot jdbc */
     implementation "com.mysql:mysql-connector-j:${MysqlDriverVersion}"
     implementation 'org.springframework.boot:spring-boot-starter-jdbc'

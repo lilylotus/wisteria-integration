@@ -8,10 +8,14 @@ server:
       worker: 8
 
 spring:
-  config:
-    import: 'optional:nacos:application.yml'
   application:
     name: BootStarter
+  profiles:
+    active: prod
+  config:
+    import:
+      #- optional:nacos:${spring.application.name}.yml
+      - optional:nacos:${spring.application.name}-${spring.profiles.active}.yml
   cloud:
     inetutils:
       preferredNetworks:
@@ -151,3 +155,9 @@ springdoc:
     enabled: true
     # OpenAPI 3规范的文档访问路径，默认值为/v3/api-docs
     path: /api-docs
+
+
+boot:
+  prefix:
+    prefix: application.yml-prefix
+    name: application.yml-name

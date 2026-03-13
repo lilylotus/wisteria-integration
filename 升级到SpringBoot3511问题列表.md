@@ -17,12 +17,20 @@ Add a spring.config.import=nacos: property to your configuration.
 
 解决方式
 
+[Spring Boot 3x 使用 Nacos 官方说明文档](https://nacos.io/docs/next/ecology/use-nacos-with-spring-boot3/)
+
 ```yaml
 # 需要在 application.yml 添加配置
 spring:
   config:
     # 导入 Nacos 配置，最后 : 不可忽略
     import: 'nacos:'
+```
+
+或者引入 `cloud bootstrap` 依赖
+
+```groovy
+implementation 'org.springframework.cloud:spring-cloud-starter-bootstrap'
 ```
 
 在 Nacos 不用时忽略
@@ -32,6 +40,21 @@ spring:
   config:
     # Nacos 不可用时忽略，最后 : 不可忽略
     import: 'optional:nacos:'
+```
+
+多个监听文件配置
+
+```yaml
+# 优先级：nacos (import 列表里面后面的配置优先级高） > 本地 (application.yml)
+spring:
+  application:
+    name: BootStarter
+  profiles:
+    active: prod
+  config:
+    import:
+      - optional:nacos:${spring.application.name}.yml
+      - optional:nacos:${spring.application.name}-${spring.profiles.active}.yml
 ```
 
 ### Nacos: java.lang.IllegalArgumentException: dataId must be specified

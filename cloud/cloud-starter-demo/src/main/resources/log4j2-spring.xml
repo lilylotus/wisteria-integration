@@ -15,6 +15,9 @@
     </Appenders>
 
     <Loggers>
+        <Logger name="com.alibaba.nacos.client.config.impl.ClientWorker" level="WARN" additivity="false">
+            <AppenderRef ref="Console"/>
+        </Logger>
         <Root level="INFO">
             <AppenderRef ref="Console"/>
         </Root>

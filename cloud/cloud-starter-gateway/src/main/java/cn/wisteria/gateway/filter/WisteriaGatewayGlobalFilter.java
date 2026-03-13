@@ -6,7 +6,6 @@ import cn.wisteria.common.util.MDCUtils;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.slf4j.MDC;
-import org.springframework.cloud.gateway.config.conditional.ConditionalOnEnabledGlobalFilter;
 import org.springframework.cloud.gateway.filter.GatewayFilterChain;
 import org.springframework.cloud.gateway.filter.GlobalFilter;
 import org.springframework.core.Ordered;
@@ -25,7 +24,7 @@ import java.util.Map;
 import java.util.Set;
 
 @Component
-@ConditionalOnEnabledGlobalFilter(WisteriaGatewayGlobalFilter.class)
+//@ConditionalOnEnabledGlobalFilter(WisteriaGatewayGlobalFilter.class)
 public class WisteriaGatewayGlobalFilter implements GlobalFilter, Ordered {
 
     private static final Logger log = LoggerFactory.getLogger(WisteriaGatewayGlobalFilter.class);

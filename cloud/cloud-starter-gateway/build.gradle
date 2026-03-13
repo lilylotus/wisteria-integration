@@ -10,6 +10,8 @@ dependencies {
     implementation(project(":wisteria-commons"))
 
     implementation 'org.springframework.boot:spring-boot-starter-webflux'
+    implementation 'org.springframework.cloud:spring-cloud-starter-openfeign'
+
     // spring-cloud-starter-gateway is deprecated
     //implementation 'org.springframework.cloud:spring-cloud-starter-gateway'
     // Reactive Spring Gateway
